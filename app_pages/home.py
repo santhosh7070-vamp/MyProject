@@ -1,30 +1,40 @@
+import base64
+from pathlib import Path
+
 import streamlit as st
 
 from food_data import get_image_src
 
-PER_ROW = 3          # change to 6 for one row
-IMAGE_HEIGHT = 170   # pixels
+PER_ROW = 3
+IMAGE_HEIGHT = 170
+BACKGROUND_IMAGE = "assets/background.jpg"
 
-CATEGORY_ORDER = [
-    {"key": "vegetables", "label": "Vegetables", "emoji": "🥦",
-     "description": "Greens, roots, and cooking vegetables.",
-     "items": ["Broccoli", "Carrot", "Spinach", "Tomato", "Beans", "Cabbage"]},
-    {"key": "fruits", "label": "Fruits", "emoji": "🍎",
-     "description": "Fresh fruits with fiber and vitamins.",
-     "items": ["Apple", "Banana", "Orange", "Grapes", "Mango", "Papaya"]},
-    {"key": "non-veg", "label": "Non-Veg", "emoji": "🍗",
-     "description": "Protein-rich meats, fish, and eggs.",
-     "items": ["Chicken", "Fish", "Egg", "Mutton", "Prawns", "Turkey"]},
-    {"key": "veg", "label": "Veg", "emoji": "🍛",
-     "description": "Vegetarian meals and protein sources.",
-     "items": ["Paneer", "Dal", "Rice", "Chapati", "Rajma", "Curd"]},
-    {"key": "nuts", "label": "Nuts", "emoji": "🥜",
-     "description": "Healthy fats and crunchy snacks.",
-     "items": ["Almonds", "Cashews", "Walnuts", "Peanuts", "Pistachios", "Dates"]},
-    {"key": "shake", "label": "Shake", "emoji": "🥤",
-     "description": "Blended drinks for a quick boost.",
-     "items": ["Mango shake", "Chocolate shake", "Banana shake", "Vanilla shake", "Oreo shake", "Cold coffee"]},
-]
+
+def set_background(image_path: str) -> None:
+    path = Path(image_path)
+    if not path.exists():
+        return
+
+    data = base64.b64encode(path.read_bytes()).decode()
+    suffix = "png" if path.suffix.lower() == ".png" else "jpeg"
+
+    st.markdown(
+        f"""
+        <style>
+        .stApp {{
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.82)),
+                url("data:image/{suffix};base64,{data}");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }}
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
 
 st.markdown(
     f"""
@@ -35,12 +45,17 @@ st.markdown(
         object-fit: cover;
         border-radius: 12px;
     }}
+
     [data-testid="stVerticalBlockBorderWrapper"] {{
-        height: 100%;
+        background-color: rgba(255, 255, 255, 0.92);
+        border-radius: 14px;
+        padding: 8px;
     }}
+
     div[data-testid="stCaptionContainer"] {{
         min-height: 42px;
     }}
+
     div[data-testid="stButton"] button {{
         width: 100%;
     }}
@@ -48,6 +63,53 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
+
+set_background(BACKGROUND_IMAGE)
+
+CATEGORY_ORDER = [
+    {
+        "key": "vegetables",
+        "label": "Vegetables",
+        "emoji": "🥦",
+        "description": "Greens, roots, and cooking vegetables.",
+        "items": ["Broccoli", "Carrot", "Spinach", "Tomato", "Beans", "Cabbage"],
+    },
+    {
+        "key": "fruits",
+        "label": "Fruits",
+        "emoji": "🍎",
+        "description": "Fresh fruits with fiber and vitamins.",
+        "items": ["Apple", "Banana", "Orange", "Grapes", "Mango", "Papaya"],
+    },
+    {
+        "key": "non-veg",
+        "label": "Non-Veg",
+        "emoji": "🍗",
+        "description": "Protein-rich meats, fish, and eggs.",
+        "items": ["Chicken", "Fish", "Egg", "Mutton", "Prawns", "Turkey"],
+    },
+    {
+        "key": "veg",
+        "label": "Veg",
+        "emoji": "🍛",
+        "description": "Vegetarian meals and protein sources.",
+        "items": ["Paneer", "Dal", "Rice", "Chapati", "Rajma", "Curd"],
+    },
+    {
+        "key": "nuts",
+        "label": "Nuts",
+        "emoji": "🥜",
+        "description": "Healthy fats and crunchy snacks.",
+        "items": ["Almonds", "Cashews", "Walnuts", "Peanuts", "Pistachios", "Dates"],
+    },
+    {
+        "key": "shake",
+        "label": "Shake",
+        "emoji": "🥤",
+        "description": "Blended drinks for a quick boost.",
+        "items": ["Mango shake", "Chocolate shake", "Banana shake", "Vanilla shake", "Oreo shake", "Cold coffee"],
+    },
+]
 
 
 def resolve_image(info: dict):
