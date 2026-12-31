@@ -7,34 +7,26 @@ from food_data import get_image_src
 
 PER_ROW = 3
 IMAGE_HEIGHT = 170
-BACKGROUND_IMAGE = "assets/background.jpg"
-
+OVERLAY = 0.80
 BASE_DIR = Path(__file__).resolve().parent.parent
 BACKGROUND_IMAGE = BASE_DIR / "assets" / "background.jpg"
 
 
-def set_background(image_path) -> None:
-    path = Path(image_path)
+def set_background(path: Path, overlay: float = OVERLAY) -> None:
     if not path.exists():
         st.warning(f"Background image not found: {path}")
         return
 
-
-def set_background(image_path: str) -> None:
-    path = Path(image_path)
-    if not path.exists():
-        return
-
     data = base64.b64encode(path.read_bytes()).decode()
-    suffix = "png" if path.suffix.lower() == ".png" else "jpeg"
+    mime = "png" if path.suffix.lower() == ".png" else "jpeg"
 
     st.markdown(
         f"""
         <style>
         .stApp {{
             background-image:
-                linear-gradient(rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.65)),,
-                url("data:image/{suffix};base64,{data}");
+                linear-gradient(rgba(255,255,255,{overlay}), rgba(255,255,255,{overlay})),
+                url("data:image/{mime};base64,{data}");
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
@@ -46,60 +38,45 @@ def set_background(image_path: str) -> None:
     )
 
 
-st.markdown(
-    f"""
-    <style>
-    .stApp,
-    .stApp p,
-    .stApp li,
-    .stApp span,
-    .stApp label,
-    .stApp h1,
-    .stApp h2,
-    .stApp h3,
-    .stApp h4,
-    .stApp h5,
-    .stApp h6,
-    .stApp .stMarkdown {{
-        color: #111827 !important;
-    }}
+def apply_styles() -> None:
+    st.markdown(
+        f"""
+        <style>
+        .stApp, .stApp p, .stApp li, .stApp span, .stApp label,
+        .stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp h5, .stApp h6,
+        .stApp .stMarkdown {{
+            color: #111827 !important;
+        }}
+        div[data-testid="stCaptionContainer"] p {{
+            color: #4b5563 !important;
+        }}
+        div[data-testid="stCaptionContainer"] {{
+            min-height: 42px;
+        }}
+        [data-testid="stImage"] img {{
+            height: {IMAGE_HEIGHT}px;
+            width: 100%;
+            object-fit: cover;
+            border-radius: 12px;
+        }}
+        [data-testid="stVerticalBlockBorderWrapper"] {{
+            background-color: rgba(255,255,255,0.95);
+            border-radius: 14px;
+            padding: 8px;
+        }}
+        div[data-testid="stButton"] button {{
+            width: 100%;
+        }}
+        div[data-testid="stButton"] button p {{
+            color: #111827 !important;
+        }}
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
 
-    div[data-testid="stButton"] button p {{
-        color: #111827 !important;
-    }}
 
-    div[data-testid="stCaptionContainer"] p {{
-        color: #4b5563 !important;
-    }}
-
-    [data-testid="stImage"] img {{
-        height: {IMAGE_HEIGHT}px;
-        width: 100%;
-        object-fit: cover;
-        border-radius: 12px;
-    }}
-
-    [data-testid="stVerticalBlockBorderWrapper"] {{
-        background-color: rgba(255, 255, 255, 0.95);
-        border-radius: 14px;
-        padding: 8px;
-    }}
-
-    div[data-testid="stCaptionContainer"] {{
-        min-height: 42px;
-    }}
-
-    div[data-testid="stButton"] button {{
-        width: 100%;
-    }}
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
-
-set_background(BACKGROUND_IMAGE)
-
-CATEGORY_ORDER = [
+CATEGORIES = [
     {
         "key": "vegetables",
         "label": "Vegetables",
@@ -140,22 +117,15 @@ CATEGORY_ORDER = [
         "label": "Shake",
         "emoji": "🥤",
         "description": "Blended drinks for a quick boost.",
-        "items": ["Mango shake", "Chocolate shake", "Banana shake", "Vanilla shake", "Oreo shake", "Cold coffee"],
+        "items": ["Mango shake", "Chocolate shake", "Banana shake",
+                  "Vanilla shake", "Oreo shake", "Cold coffee"],
     },
 ]
 
 
-def resolve_image(info: dict):
-    candidates = [
-        info["label"],
-        info["key"],
-        info["label"].lower(),
-        info["label"].upper(),
-        info["label"].title(),
-        info["label"].replace("-", " "),
-        info["label"].replace(" ", ""),
-    ]
-    for name in candidates:
+@st.cache_data(show_spinner=False)
+def resolve_image(label: str, key: str):
+    for name in (label, key, label.lower(), label.title(), label.replace("-", " ")):
         try:
             src = get_image_src(name)
             if src:
@@ -176,7 +146,7 @@ def show_details(info: dict) -> None:
 
 def render_card(info: dict) -> None:
     with st.container(border=True):
-        src = resolve_image(info)
+        src = resolve_image(info["label"], info["key"])
         if src:
             st.image(src, use_container_width=True)
         else:
@@ -190,16 +160,19 @@ def render_card(info: dict) -> None:
         st.markdown(f"**{info['emoji']} {info['label']}**")
         st.caption(info["description"])
 
-        if st.button("View details", key=f"details_{info['key']}", use_container_width=True):
+        if st.button("View details", key=f"details_{info['key']}"):
             show_details(info)
 
+
+set_background(BACKGROUND_IMAGE)
+apply_styles()
 
 st.title("🥗 Food Scanner AI")
 st.markdown("Browse a food category and tap View details.")
 st.divider()
 
-for row_start in range(0, len(CATEGORY_ORDER), PER_ROW):
+for start in range(0, len(CATEGORIES), PER_ROW):
     cols = st.columns(PER_ROW, gap="medium")
-    for col, info in zip(cols, CATEGORY_ORDER[row_start:row_start + PER_ROW]):
+    for col, info in zip(cols, CATEGORIES[start:start + PER_ROW]):
         with col:
             render_card(info)
