@@ -163,7 +163,7 @@ def render_card(info: dict) -> None:
     with st.container(border=True):
         src = resolve_image(info["label"], info["key"])
         if src:
-            st.image(src, use_container_width=True)
+            st.image(src, width="stretch")
         else:
             st.markdown(
                 f"<div style='height:{IMAGE_HEIGHT}px;display:flex;"
