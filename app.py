@@ -15,10 +15,8 @@ if missing:
 
 pages = [
     st.Page("app_pages/home.py", title="Home", icon="🏠"),
-    st.Page("scanner_page.py", title="Scanner", icon="🔍"),
-    st.Page("app_pages/upload.py", title="Upload Image", icon="📤"),
+    st.Page("app_pages/upload.py", title="Upload Photo", icon="📤"),
     st.Page("app_pages/camera.py", title="Camera", icon="📷"),
-    st.Page("app_pages/category.py", title="Categories", icon="🍎"),
     st.Page("app_pages/chatbot.py", title="Chatbot", icon="💬"),
 ]
 
