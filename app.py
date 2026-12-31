@@ -20,5 +20,5 @@ pages = [
     st.Page("app_pages/chatbot.py", title="Chatbot", icon="💬"),
 ]
 
-page = st.navigation(pages)
+page = st.navigation(pages,position="top")
 page.run()
