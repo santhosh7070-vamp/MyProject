@@ -4,7 +4,7 @@ import streamlit as st
 from google import genai
 from google.genai import types
 
-MODEL = "gemini-3.5-flash-lite" # replace with a model name shown in your AI Studio
+MODEL = "gemini-3.5-flash-lite"
 SYSTEM = (
     "You are a friendly nutrition assistant inside Food Scanner AI. "
     "Give short, practical answers. Nutrition values are approximate, "
@@ -14,10 +14,31 @@ SYSTEM = (
 
 @st.cache_resource
 def get_client():
-    key = st.secrets.get("GEMINI_API_KEY") or os.getenv("GEMINI_API_KEY")
+    key = None
+    try:
+        key = st.secrets.get("GEMINI_API_KEY")
+    except Exception:
+        pass
+    key = key or os.getenv("GEMINI_API_KEY")
     if not key:
         return None
     return genai.Client(api_key=key)
+
+
+def ask_gemini(client, history: list) -> str:
+    contents = [
+        types.Content(
+            role="user" if m["role"] == "user" else "model",
+            parts=[types.Part(text=m["text"])],
+        )
+        for m in history
+    ]
+    response = client.models.generate_content(
+        model=MODEL,
+        contents=contents,
+        config=types.GenerateContentConfig(system_instruction=SYSTEM),
+    )
+    return response.text or "I could not generate a reply. Please try again."
 
 
 st.title("💬 Nutrition Chatbot")
@@ -40,22 +61,10 @@ if prompt:
     with st.chat_message("user"):
         st.markdown(prompt)
 
-    contents = [
-        types.Content(
-            role="user" if m["role"] == "user" else "model",
-            parts=[types.Part(text=m["text"])],
-        )
-        for m in st.session_state.chat_history
-    ]
-
     with st.chat_message("assistant"):
         try:
             with st.spinner("Thinking..."):
-                reply = client.models.generate_content(
-                    model=MODEL,
-                    contents=contents,
-                    config=types.GenerateContentConfig(system_instruction=SYSTEM),
-                ).text
+                reply = ask_gemini(client, st.session_state.chat_history)
         except Exception as exc:
             reply = f"Sorry, the chatbot failed: {exc}"
         st.markdown(reply)
