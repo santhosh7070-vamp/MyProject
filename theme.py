@@ -1,0 +1,83 @@
+import streamlit as st
+
+DARK = {
+    "name": "dark",
+    "text": "#f6f1e3",
+    "muted": "#bfc7ad",
+    "label": "#dfe3cf",
+    "accent": "#f7b955",
+    "accent_strong": "#f7b955",
+    "accent_border": "rgba(247,185,85,0.55)",
+    "glass": "rgba(24,34,24,0.58)",
+    "glass_border": "rgba(255,245,210,0.16)",
+    "hero_bg": "rgba(255,250,230,0.08)",
+    "hero_border": "rgba(255,245,210,0.20)",
+    "sidebar_bg": "rgba(18,28,18,0.60)",
+    "sidebar_border": "rgba(255,245,210,0.10)",
+    "input_bg": "rgba(24,34,24,0.65)",
+    "empty_bg": "rgba(24,34,24,0.45)",
+    "empty_border": "rgba(255,245,210,0.25)",
+    "bar_bg": "rgba(255,245,210,0.14)",
+    "checkbox_bg": "rgba(255,245,210,0.22)",
+    "cal_bg": "linear-gradient(135deg, rgba(70,105,45,0.60), rgba(170,100,30,0.50))",
+    "cal_border": "rgba(247,185,85,0.40)",
+    "cal_text": "#ffd98a",
+    "shadow": "rgba(0,0,0,0.32)",
+    "overlay_top": "rgba(14,22,14,0.68)",
+    "overlay_bottom": "rgba(10,16,10,0.90)",
+    "title_grad": "linear-gradient(90deg, #ffe08a, #f7b955 45%, #8fd16f)",
+    "btn_bg": "linear-gradient(135deg, #f7c260, #f08a24)",
+    "btn_text": "#2a1a0a",
+    "btn_shadow": "rgba(240,138,36,0.35)",
+    "focus": "#8fd16f",
+    "chart_text": "#f6f1e3",
+    "chart_edge": "#101810",
+    "chart_line": "#98a88a",
+    "chart_kcal": "#ffd98a",
+    "chart_sub": "#bfc7ad",
+}
+
+LIGHT = {
+    "name": "light",
+    "text": "#2c2a1e",
+    "muted": "#6a6650",
+    "label": "#403d2b",
+    "accent": "#f08a24",
+    "accent_strong": "#b8561a",
+    "accent_border": "rgba(184,86,26,0.50)",
+    "glass": "rgba(255,252,240,0.74)",
+    "glass_border": "rgba(110,100,60,0.22)",
+    "hero_bg": "rgba(255,252,240,0.70)",
+    "hero_border": "rgba(110,100,60,0.25)",
+    "sidebar_bg": "rgba(255,250,235,0.72)",
+    "sidebar_border": "rgba(110,100,60,0.18)",
+    "input_bg": "rgba(255,253,245,0.85)",
+    "empty_bg": "rgba(255,252,240,0.58)",
+    "empty_border": "rgba(110,100,60,0.38)",
+    "bar_bg": "rgba(110,100,60,0.18)",
+    "checkbox_bg": "rgba(110,100,60,0.32)",
+    "cal_bg": "linear-gradient(135deg, rgba(255,226,160,0.92), rgba(200,230,170,0.85))",
+    "cal_border": "rgba(184,86,26,0.35)",
+    "cal_text": "#8a4a0f",
+    "shadow": "rgba(90,80,40,0.16)",
+    "overlay_top": "rgba(255,250,235,0.52)",
+    "overlay_bottom": "rgba(250,245,225,0.86)",
+    "title_grad": "linear-gradient(90deg, #d9741a, #b8561a 45%, #3f8f3a)",
+    "btn_bg": "linear-gradient(135deg, #f7c260, #f08a24)",
+    "btn_text": "#2a1a0a",
+    "btn_shadow": "rgba(240,138,36,0.35)",
+    "focus": "#3f8f3a",
+    "chart_text": "#2c2a1e",
+    "chart_edge": "#fffaf0",
+    "chart_line": "#8f8a6e",
+    "chart_kcal": "#8a4a0f",
+    "chart_sub": "#6a6650",
+}
+
+
+def is_dark() -> bool:
+    return st.session_state.get("dark_mode", True)
+
+
+def get_theme() -> dict:
+    return DARK if is_dark() else LIGHT
