@@ -2,92 +2,106 @@ import streamlit as st
 
 from food_data import get_image_src
 
-CATEGORIES = {
-    "vegetables": {
+CATEGORY_ORDER = [
+    {
+        "key": "vegetables",
         "label": "Vegetables",
         "emoji": "🥦",
         "description": "Leafy greens, roots, and everyday cooking vegetables.",
         "items": ["Broccoli", "Carrot", "Spinach", "Tomato", "Beans", "Cabbage"],
     },
-    "fruits": {
+    {
+        "key": "fruits",
         "label": "Fruits",
         "emoji": "🍎",
         "description": "Fresh fruits rich in fiber, vitamins, and natural sugars.",
         "items": ["Apple", "Banana", "Orange", "Grapes", "Mango", "Papaya"],
     },
-    "non-veg": {
+    {
+        "key": "non-veg",
         "label": "Non-Veg",
         "emoji": "🍗",
         "description": "Protein-rich meats, fish, and eggs.",
         "items": ["Chicken", "Fish", "Egg", "Mutton", "Prawns", "Turkey"],
     },
-    "veg": {
+    {
+        "key": "veg",
         "label": "Veg",
         "emoji": "🍛",
         "description": "Vegetarian meals and protein sources.",
         "items": ["Paneer", "Dal", "Rice", "Chapati", "Rajma", "Curd"],
     },
-    "nuts": {
+    {
+        "key": "nuts",
         "label": "Nuts",
         "emoji": "🥜",
         "description": "Healthy fats, protein, and crunchy snacks.",
         "items": ["Almonds", "Cashews", "Walnuts", "Peanuts", "Pistachios", "Dates"],
     },
-    "shake": {
+    {
+        "key": "shake",
         "label": "Shake",
         "emoji": "🥤",
         "description": "Blended drinks for a quick energy boost.",
         "items": ["Mango shake", "Chocolate shake", "Banana shake", "Vanilla shake", "Oreo shake", "Cold coffee"],
     },
-}
+]
 
 if "selected_category" not in st.session_state:
     st.session_state.selected_category = None
 
 
-def render_card(key: str, info: dict) -> None:
-    st.image(get_image_src(key), use_container_width=True)
+def resolve_image(info: dict):
+    """Try the names food_data may use for this category."""
+    candidates = [
+        info["label"],
+        info["key"],
+        info["label"].lower(),
+        info["label"].upper(),
+        info["label"].title(),
+        info["label"].replace("-", " "),
+        info["label"].replace(" ", ""),
+    ]
+    for name in candidates:
+        try:
+            src = get_image_src(name)
+            if src:
+                return src
+        except Exception:
+            continue
+    return None
+
+
+def render_card(info: dict) -> None:
+    src = resolve_image(info)
+    if src:
+        st.image(src, use_container_width=True)
+    else:
+        st.markdown(
+            f"<div style='font-size:90px;text-align:center'>{info['emoji']}</div>",
+            unsafe_allow_html=True,
+        )
+
     st.markdown(f"### {info['emoji']} {info['label']}")
     st.caption(info["description"])
-    if st.button("View details", key=f"details_{key}", use_container_width=True):
-        st.session_state.selected_category = key
+
+    if st.button("View details", key=f"details_{info['key']}", use_container_width=True):
+        st.session_state.selected_category = info["key"]
 
 
 st.title("🥗 Food Scanner AI")
-st.markdown(
-    "Browse a food category, or scan your own meal to get an approximate "
-    "nutrition breakdown from USDA FoodData Central."
-)
-
+st.markdown("Browse a food category and tap View details to see common items.")
 st.divider()
 
-col1, col2, col3 = st.columns(3)
-
-with col1:
-    if st.button("📤 Upload a Photo", use_container_width=True):
-        st.switch_page("app_pages/upload.py")
-
-with col2:
-    if st.button("📷 Use Camera", use_container_width=True):
-        st.switch_page("app_pages/camera.py")
-
-with col3:
-    if st.button("💬 Ask the Chatbot", use_container_width=True):
-        st.switch_page("app_pages/chatbot.py")
-
-st.divider()
-st.subheader("Browse by category")
-
-keys = list(CATEGORIES.keys())
-for row_start in range(0, len(keys), 3):
+for row_start in range(0, len(CATEGORY_ORDER), 3):
     cols = st.columns(3)
-    for col, key in zip(cols, keys[row_start:row_start + 3]):
+    for col, info in zip(cols, CATEGORY_ORDER[row_start:row_start + 3]):
         with col:
-            render_card(key, CATEGORIES[key])
+            render_card(info)
 
 selected = st.session_state.selected_category
 if selected:
-    info = CATEGORIES[selected]
+    info = next(item for item in CATEGORY_ORDER if item["key"] == selected)
     st.divider()
     st.subheader(f"{info['emoji']} {info['label']} — details")
     st.write(info["description"])
