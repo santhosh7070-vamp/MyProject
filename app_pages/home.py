@@ -50,10 +50,12 @@ def apply_styles() -> None:
         .stApp, .stApp p, .stApp li, .stApp span, .stApp label,
         .stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp h5, .stApp h6,
         .stApp .stMarkdown {{
-            color: #111827 !important;
+            color: #000000 !important;
         }}
+        div[data-testid="stCaptionContainer"],
         div[data-testid="stCaptionContainer"] p {{
-            color: #4b5563 !important;
+            color: #000000 !important;
+            opacity: 1 !important;
         }}
         div[data-testid="stCaptionContainer"] {{
             min-height: 42px;
@@ -73,7 +75,7 @@ def apply_styles() -> None:
             width: 100%;
         }}
         div[data-testid="stButton"] button p {{
-            color: #111827 !important;
+            color: #000000 !important;
         }}
         .title-panel {{
             background-color: rgba(255,255,255,0.85);
