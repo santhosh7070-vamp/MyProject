@@ -1,26 +1,23 @@
 import streamlit as st
 
-from layout import render_topbar
-from styles import inject_styles
+from config import missing_keys
 
 st.set_page_config(
     page_title="Food Scanner AI",
     page_icon="🥗",
     layout="wide",
-    initial_sidebar_state="collapsed",
 )
 
+missing = missing_keys()
+if missing:
+    st.error(f"Missing API keys: {', '.join(missing)}")
+    st.stop()
+
 pages = [
-    st.Page("app_pages/home.py", title="Home", icon="🏠", default=True),
-    st.Page("app_pages/upload.py", title="Upload Photo", icon="📤"),
-    st.Page("app_pages/camera.py", title="Use Camera", icon="📷"),
-    st.Page("app_pages/chatbot.py", title="Chatbot", icon="💬"),
-    st.Page("app_pages/category.py", title="Food Details", icon="🍽️"),
+    st.Page("app_pages/home.py", title="Home", icon="🏠"),
+    st.Page("app_pages/scanner_page.py", title="Scanner", icon="📷"),
+    st.Page("app_pages/category.py", title="Categories", icon="🍎"),
 ]
 
-current = st.navigation(pages, position="hidden")
-
-render_topbar(pages)
-inject_styles()
-
-current.run()
+page = st.navigation(pages)
+page.run()
