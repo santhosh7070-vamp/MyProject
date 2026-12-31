@@ -1,5 +1,5 @@
 import streamlit as st
-from styles import set_background
+
 from config import missing_keys
 
 st.set_page_config(
@@ -19,6 +19,6 @@ pages = [
     st.Page("app_pages/camera.py", title="Camera", icon="📷"),
     st.Page("app_pages/chatbot.py", title="Chatbot", icon="💬"),
 ]
-set_background()
+
 page = st.navigation(pages)
 page.run()
