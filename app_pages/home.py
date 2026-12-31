@@ -9,6 +9,16 @@ PER_ROW = 3
 IMAGE_HEIGHT = 170
 BACKGROUND_IMAGE = "assets/background.jpg"
 
+BASE_DIR = Path(__file__).resolve().parent.parent
+BACKGROUND_IMAGE = BASE_DIR / "assets" / "background.jpg"
+
+
+def set_background(image_path) -> None:
+    path = Path(image_path)
+    if not path.exists():
+        st.warning(f"Background image not found: {path}")
+        return
+
 
 def set_background(image_path: str) -> None:
     path = Path(image_path)
