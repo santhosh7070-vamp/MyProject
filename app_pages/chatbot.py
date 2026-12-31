@@ -4,7 +4,7 @@ import streamlit as st
 from google import genai
 from google.genai import types
 
-MODEL = "gemini-2.5-flash"  # replace with a model name shown in your AI Studio
+MODEL = "gemini-3.5-flash-lite" # replace with a model name shown in your AI Studio
 SYSTEM = (
     "You are a friendly nutrition assistant inside Food Scanner AI. "
     "Give short, practical answers. Nutrition values are approximate, "
