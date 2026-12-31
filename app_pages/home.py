@@ -47,12 +47,8 @@ CATEGORY_ORDER = [
     },
 ]
 
-if "selected_category" not in st.session_state:
-    st.session_state.selected_category = None
-
 
 def resolve_image(info: dict):
-    """Try the names food_data may use for this category."""
     candidates = [
         info["label"],
         info["key"],
@@ -72,6 +68,15 @@ def resolve_image(info: dict):
     return None
 
 
+@st.dialog("Category details", width="large")
+def show_details(info: dict) -> None:
+    st.subheader(f"{info['emoji']} {info['label']}")
+    st.write(info["description"])
+    st.markdown("**Common items:**")
+    st.markdown("\n".join(f"- {item}" for item in info["items"]))
+    st.caption("Nutrition values are approximate estimates, not medical advice.")
+
+
 def render_card(info: dict) -> None:
     src = resolve_image(info)
     if src:
@@ -86,7 +91,7 @@ def render_card(info: dict) -> None:
     st.caption(info["description"])
 
     if st.button("View details", key=f"details_{info['key']}", use_container_width=True):
-        st.session_state.selected_category = info["key"]
+        show_details(info)
 
 
 st.title("🥗 Food Scanner AI")
@@ -98,16 +103,3 @@ for row_start in range(0, len(CATEGORY_ORDER), 3):
     for col, info in zip(cols, CATEGORY_ORDER[row_start:row_start + 3]):
         with col:
             render_card(info)
-
-selected = st.session_state.selected_category
-if selected:
-    info = next(item for item in CATEGORY_ORDER if item["key"] == selected)
-    st.divider()
-    st.subheader(f"{info['emoji']} {info['label']} — details")
-    st.write(info["description"])
-    st.markdown("**Common items:**")
-    st.markdown("\n".join(f"- {item}" for item in info["items"]))
-    st.caption("Nutrition values are approximate estimates, not medical advice.")
-    if st.button("Close details", use_container_width=True):
-        st.session_state.selected_category = None
-        st.rerun()
