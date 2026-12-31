@@ -1,6 +1,7 @@
 streamlit>=1.40
 requests
 python-dotenv
+google-genai
 pandas
 pillow
 pytest

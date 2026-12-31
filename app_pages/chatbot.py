@@ -1,43 +1,63 @@
+import os
+
 import streamlit as st
+from google import genai
+from google.genai import types
 
-from layout import narrow_page
-from vision import chat_reply
+MODEL = "gemini-2.5-flash"  # replace with a model name shown in your AI Studio
+SYSTEM = (
+    "You are a friendly nutrition assistant inside Food Scanner AI. "
+    "Give short, practical answers. Nutrition values are approximate, "
+    "not medical advice."
+)
 
-narrow_page(860)
 
-st.markdown("## 💬 Ask about your food")
+@st.cache_resource
+def get_client():
+    key = st.secrets.get("GEMINI_API_KEY") or os.getenv("GEMINI_API_KEY")
+    if not key:
+        return None
+    return genai.Client(api_key=key)
 
-if "messages" not in st.session_state:
-    st.session_state.messages = []
 
-if st.button("Clear chat"):
-    st.session_state.messages = []
-    st.rerun()
+st.title("💬 Nutrition Chatbot")
 
-for message in st.session_state.messages:
-    with st.chat_message(message["role"]):
-        st.markdown(message["content"])
+client = get_client()
+if client is None:
+    st.error("GEMINI_API_KEY is missing. Add it under Settings → Secrets.")
+    st.stop()
 
-suggestions = ["Is this a balanced meal?", "How can I add more protein?", "Is this healthy?"]
-picked = None
-cols = st.columns(len(suggestions))
-for col, text in zip(cols, suggestions):
-    if col.button(text):
-        picked = text
+if "chat_history" not in st.session_state:
+    st.session_state.chat_history = []
 
-prompt = st.chat_input("Ask something about your meal...") or picked
+for msg in st.session_state.chat_history:
+    with st.chat_message(msg["role"]):
+        st.markdown(msg["text"])
 
+prompt = st.chat_input("Ask about food or nutrition")
 if prompt:
-    st.session_state.messages.append({"role": "user", "content": prompt})
+    st.session_state.chat_history.append({"role": "user", "text": prompt})
     with st.chat_message("user"):
         st.markdown(prompt)
 
-    context = st.session_state.get("scan_context", "No scan yet.")
-    try:
-        reply = chat_reply(prompt, context)
-    except Exception:
-        reply = "I could not reach the chat model. Is Ollama running?"
+    contents = [
+        types.Content(
+            role="user" if m["role"] == "user" else "model",
+            parts=[types.Part(text=m["text"])],
+        )
+        for m in st.session_state.chat_history
+    ]
 
-    st.session_state.messages.append({"role": "assistant", "content": reply})
     with st.chat_message("assistant"):
+        try:
+            with st.spinner("Thinking..."):
+                reply = client.models.generate_content(
+                    model=MODEL,
+                    contents=contents,
+                    config=types.GenerateContentConfig(system_instruction=SYSTEM),
+                ).text
+        except Exception as exc:
+            reply = f"Sorry, the chatbot failed: {exc}"
         st.markdown(reply)
+
+    st.session_state.chat_history.append({"role": "assistant", "text": reply})
