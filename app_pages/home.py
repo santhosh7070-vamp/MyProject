@@ -7,9 +7,14 @@ from food_data import get_image_src
 
 PER_ROW = 3
 IMAGE_HEIGHT = 170
-OVERLAY = 0.80
+OVERLAY = 0.40
 BASE_DIR = Path(__file__).resolve().parent.parent
 BACKGROUND_IMAGE = BASE_DIR / "assets" / "background.jpg"
+
+
+@st.cache_data(show_spinner=False)
+def load_image_b64(path_str: str) -> str:
+    return base64.b64encode(Path(path_str).read_bytes()).decode()
 
 
 def set_background(path: Path, overlay: float = OVERLAY) -> None:
@@ -17,7 +22,7 @@ def set_background(path: Path, overlay: float = OVERLAY) -> None:
         st.warning(f"Background image not found: {path}")
         return
 
-    data = base64.b64encode(path.read_bytes()).decode()
+    data = load_image_b64(str(path))
     mime = "png" if path.suffix.lower() == ".png" else "jpeg"
 
     st.markdown(
@@ -70,6 +75,12 @@ def apply_styles() -> None:
         div[data-testid="stButton"] button p {{
             color: #111827 !important;
         }}
+        .title-panel {{
+            background-color: rgba(255,255,255,0.85);
+            border-radius: 14px;
+            padding: 12px 20px;
+            margin-bottom: 12px;
+        }}
         </style>
         """,
         unsafe_allow_html=True,
@@ -117,13 +128,15 @@ CATEGORIES = [
         "label": "Shake",
         "emoji": "🥤",
         "description": "Blended drinks for a quick boost.",
-        "items": ["Mango shake", "Chocolate shake", "Banana shake",
-                  "Vanilla shake", "Oreo shake", "Cold coffee"],
+        "items": [
+            "Mango shake", "Chocolate shake", "Banana shake",
+            "Vanilla shake", "Oreo shake", "Cold coffee",
+        ],
     },
 ]
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, ttl=3600)
 def resolve_image(label: str, key: str):
     for name in (label, key, label.lower(), label.title(), label.replace("-", " ")):
         try:
@@ -167,9 +180,13 @@ def render_card(info: dict) -> None:
 set_background(BACKGROUND_IMAGE)
 apply_styles()
 
-st.title("🥗 Food Scanner AI")
-st.markdown("Browse a food category and tap View details.")
-st.divider()
+st.markdown(
+    "<div class='title-panel'>"
+    "<h1 style='margin:0'>🥗 Food Scanner AI</h1>"
+    "<p style='margin:4px 0 0 0'>Browse a food category and tap View details.</p>"
+    "</div>",
+    unsafe_allow_html=True,
+)
 
 for start in range(0, len(CATEGORIES), PER_ROW):
     cols = st.columns(PER_ROW, gap="medium")
