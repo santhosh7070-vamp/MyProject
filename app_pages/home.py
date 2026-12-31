@@ -23,7 +23,7 @@ def set_background(image_path: str) -> None:
         <style>
         .stApp {{
             background-image:
-                linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.85)),
+                linear-gradient(rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.65)),,
                 url("data:image/{suffix};base64,{data}");
             background-size: cover;
             background-position: center;
